@@ -35,7 +35,7 @@ export function Lazy(url, delimiter = '.') {
   return (
     appName &&
     load(appName).then((module) => {
-      const component = getPropVal(resolveModule(module), keyPath)
+      const component = getPropVal(resolveModule(module), keyPath, delimiter)
 
       if (isFunction(component)) {
         return component()
@@ -54,9 +54,10 @@ Lazy.setConfig = function(config) {
  * getPropVal
  * @param {Object} obj
  * @param {string} key
+ * @param {string} delimiter 分隔符
  */
-const getPropVal = (obj, key) => {
-  return key.split('.').reduce((o, k) => {
+const getPropVal = (obj, key, delimiter) => {
+  return key.split(delimiter).reduce((o, k) => {
     return o[k]
   }, obj)
 }
