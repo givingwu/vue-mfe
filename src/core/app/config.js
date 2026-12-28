@@ -1,3 +1,4 @@
+import { isInstalled } from './status'
 import { isString, isObject } from '../../utils/type'
 
 /**
@@ -58,6 +59,23 @@ export const getAppName = (prefix) => {
 export const getConfig = (prefix = '*') => {
   // @ts-ignore
   return configMap.get(prefix) || {}
+}
+
+/**
+ * @param {string} prefix
+ * @param {boolean} sensitive
+ */
+export function getInstalledPrefix(prefix, sensitive) {
+  if (!prefix || prefix === '*') return
+  if (configMap.has(prefix) && isInstalled(prefix)) return prefix
+  if (sensitive) return
+
+  const lower = prefix.toLowerCase()
+  for (const key of configMap.keys()) {
+    if (key !== '*' && key.toLowerCase() === lower && isInstalled(key)) {
+      return key
+    }
+  }
 }
 
 /**

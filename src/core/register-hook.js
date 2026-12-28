@@ -1,10 +1,17 @@
 import { install } from './install'
+import { noop } from '../utils/index'
+import { isFunction } from '../utils/type'
+import { getFirstWord } from '../utils/app'
+import { getConfig, getInstalledPrefix } from './app/config'
 import { getPrefix } from '../utils/route'
 import { createError } from '../helpers/create-error'
 import { isInstalled, isInstalling } from './app/status'
 import { getChildrenApp, installChildren } from './app/children'
 import { isUnmatchableRoute } from './router/is-unmatchable-route'
 import { LOAD_DUPLICATE_WITHOUT_PATH } from '../constants/ERROR_CODE'
+
+const getPathPrefix = (route) =>
+  getFirstWord((route.path || route.fullPath || '').split(/[?#]/)[0])
 
 /**
  * registerHook
@@ -43,6 +50,31 @@ export function registerHook(router) {
       }
     } else {
       return next()
+    }
+  })
+
+  router.afterEach(function handleSubAppExit(to, from, failure) {
+    if (failure) return
+
+    const source = getPathPrefix(from)
+    const target = getPathPrefix(to)
+    if (!source || source === target) return
+
+    const { sensitive } = getConfig()
+    if (!sensitive && target && source.toLowerCase() === target.toLowerCase()) {
+      return
+    }
+
+    const prefix = getInstalledPrefix(source, sensitive)
+    if (!prefix) return
+
+    const { unload } = getConfig(prefix)
+    if (!isFunction(unload)) return
+
+    try {
+      Promise.resolve(unload(router.app, from, to)).catch(noop)
+    } catch (error) {
+      // 卸载回调失败不影响已确认的导航
     }
   })
 }
