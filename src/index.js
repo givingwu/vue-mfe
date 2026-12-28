@@ -68,6 +68,7 @@ export function createApp(config) {
  * @property {Route[]} routes 必选，需要被动态注入的子应用路由数组
  * @property {string} [name] 可选，子应用的中文名称
  * @property {(app: Vue)=>boolean|Error|Promise<boolean|Error>} [init] 子应用初始化函数和方法
+ * @property {(app: Vue, from: import('vue-router').Route, to: import('vue-router').Route)=>void|Promise<void>} [unload] 可选，确认离开子应用后调用，保留路由和安装状态
  * @property {string} [parentPath] 可选，子应用默认的父路径/布局
  * @property {Resources} [resources] 可选，子应用的 resources 配置项，获取资源的配置函数，支持同步/异步的函数/对象
  * @property {string} [globalVar] 可选，入口文件 app.umd.js 暴露出的全部变量名称
