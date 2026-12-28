@@ -7,17 +7,17 @@ import { isObject, isString } from '../utils/type'
  */
 export function getPrefix(route) {
   if (isObject(route)) {
+    const name = route.name
+
+    if (isString(name) && name) {
+      // we assume that the format of name of route is `AppName.Module.Route`
+      return getFirstWord(name, '.')
+    }
+
     const path = route.fullPath || route.path
 
     if (isString(path)) {
       return getFirstWord(path)
-    }
-
-    const name = route.name
-
-    if (isString(name)) {
-      // we assume that the format of name of route is `AppName.Module.Route`
-      return getFirstWord(name, '.')
     }
   }
 }

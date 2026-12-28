@@ -1,11 +1,8 @@
 import { pathExists, nameExists } from './path'
 
 export function isUnmatchableRoute(route) {
-  if (route.name && nameExists(route.name)) {
-    return false
-  }
-
-  if (pathExists(route.path)) {
+  // Vue Router gives unmatched named routes a fallback path of '/'.
+  if (route.name ? nameExists(route.name) : pathExists(route.path)) {
     return false
   }
 
